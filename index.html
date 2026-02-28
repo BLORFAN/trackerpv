@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Solar Tracker EDU PRO 2025 — MASTER FINAL</title>
+<style>
+:root{
+  --blue:#0b3d91;
+  --bg1:#eef2f7;
+  --bg2:#dbe6f6;
+  --card:#ffffff;
+  --ink:#1b1f2a;
+  --muted:#556070;
+  --ok:#1a9b3b;
+  --bad:#c62828;
+  --accent:#00ffcc;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color:var(--ink);
+  background:linear-gradient(to right,var(--bg1),var(--bg2));
+}
+/* Top nav */
+nav{
+  position:fixed; inset:0 0 auto 0;
+  background:var(--blue);
+  padding:12px 14px;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+nav a{
+  color:#fff;
+  text-decoration:none;
+  font-weight:800;
+  letter-spacing:.2px;
+  padding:8px 10px;
+  border-radius:10px;
+  font-size:15px;
+}
+nav a:hover{background:rgba(255,255,255,.12)}
+/* Layout */
+main{padding:86px 18px 30px}
+.container{max-width:1200px;margin:0 auto}
+.grid{display:grid;gap:18px}
+@media (min-width: 980px){
+  .grid-2{grid-template-columns:1.2fr .8fr}
+  .grid-3{grid-template-columns:1fr 1fr 1fr}
+  .grid-sim{grid-template-columns: 460px 1fr}
+}
+.card{
+  background:var(--card);
+  border-radius:18px;
+  padding:22px;
+  box-shadow:0 12px 28px rgba(0,0,0,.12);
+}
+h1{margin:0 0 6px;color:var(--blue);font-size:40px}
+h2{margin:0 0 10px;color:var(--blue);font-size:30px}
+h3{margin:18px 0 10px;color:var(--blue);font-size:22px}
+p,li{font-size:18px;line-height:1.65;color:#273042}
+.small{color:var(--muted);font-size:16px}
+.badge{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:999px;
+  background:#eef6ff;
+  color:var(--blue);
+  font-weight:900;
+  font-size:13px;
+  margin-left:10px;
+}
+hr{border:none;border-top:1px solid #e7ecf5;margin:18px 0}
+/* Images */
+img{
+  max-width:100%;
+  border-radius:14px;
+  display:block;
+  margin:14px auto;
+  box-shadow:0 8px 18px rgba(0,0,0,.12);
+}
+/* Tables */
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #d7ddeb;padding:10px;font-size:16px}
+th{background:var(--blue);color:#fff;text-align:left}
+/* Code */
+pre{
+  background:#0c1220;
+  color:#d6ffe9;
+  border-radius:14px;
+  padding:16px;
+  overflow:auto;
+  font-size:14px;
+  line-height:1.5;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+}
+/* Controls */
+label{display:block;font-weight:800;color:#20314e;margin-top:12px}
+input[type=range]{width:100%}
+.controls .row{
+  display:grid;
+  grid-template-columns: 1fr 92px;
+  gap:10px;
+  align-items:center;
+}
+.pill{
+  background:#f1f7ff;
+  border:1px solid #dbe9ff;
+  border-radius:999px;
+  padding:8px 10px;
+  text-align:center;
+  font-weight:900;
+  color:var(--blue);
+}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.kpis > div{
+  background:#f7fbff;
+  border:1px solid #dbe9ff;
+  border-radius:14px;
+  padding:10px;
+  text-align:center;
+  font-size:15px;
+}
+.kpis b{display:block;color:var(--blue);font-size:13px}
+/* Canvases */
+.canvas{
+  width:100%;
+  background:#0a0f1a;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.08);
+  display:block;
+  box-shadow:0 10px 24px rgba(0,0,0,.22);
+}
+/* 3D */
+.scene{
+  width:100%;
+  max-width:560px;
+  height:320px;
+  margin:10px auto 0;
+  border-radius:18px;
+  background:linear-gradient(180deg,#061027,#0a1633);
+  position:relative;
+  overflow:hidden;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 14px 28px rgba(0,0,0,.25);
+  perspective:900px;
+}
+.sun{
+  width:92px;height:92px;
+  position:absolute;top:26px;left:50%;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #fff6a0 0%, #ffe600 30%, #ffb300 62%, rgba(255,179,0,.0) 72%);
+  filter:drop-shadow(0 0 18px rgba(255,230,0,.55));
+  animation: sunFloat 4s ease-in-out infinite;
+}
+@keyframes sunFloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+.ground{
+  position:absolute;left:0;right:0;bottom:-40px;height:140px;
+  background:radial-gradient(1200px 220px at 50% 0%, rgba(0,255,204,.18), rgba(0,255,204,0)),
+             linear-gradient(180deg, rgba(0,255,204,.06), rgba(0,255,204,.0));
+}
+.panelWrap{
+  position:absolute;left:50%;top:56%;
+  transform:translate(-50%,-50%);
+  transform-style:preserve-3d;
+}
+.panel3d{
+  width:280px;height:160px;border-radius:14px;
+  background:linear-gradient(135deg, rgba(0,255,204,.95), rgba(0,160,140,.9));
+  box-shadow:0 0 28px rgba(0,255,204,.28);
+  transform-style:preserve-3d;
+  border:1px solid rgba(255,255,255,.12);
+}
+.panelGrid{
+  position:absolute;inset:10px;
+  border-radius:10px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.22) 1px, transparent 1px) 0 0/22px 22px,
+    linear-gradient(0deg, rgba(0,0,0,.22) 1px, transparent 1px) 0 0/22px 22px;
+  opacity:.55;
+}
+.stand{
+  width:12px;height:120px;border-radius:999px;
+  background:linear-gradient(180deg,#d9e6ff,#7d95c9);
+  position:absolute;left:50%;top:160px;transform:translateX(-50%) translateZ(-60px);
+  box-shadow:0 10px 22px rgba(0,0,0,.28);
+}
+.base{
+  width:120px;height:18px;border-radius:999px;
+  background:linear-gradient(180deg,#d9e6ff,#7d95c9);
+  position:absolute;left:50%;top:276px;transform:translateX(-50%);
+  box-shadow:0 10px 22px rgba(0,0,0,.28);
+}
+/* Flowchart (SVG container) */
+.flowWrap{background:#f7fbff;border:1px solid #dbe9ff;border-radius:18px;padding:16px}
+/* Quiz */
+.quizQ{margin:12px 0 18px;padding:12px;border-radius:14px;background:#f7fbff;border:1px solid #dbe9ff}
+.quizQ p{margin:0 0 10px;font-weight:800;color:#20314e}
+.quizQ label{font-weight:600;margin:6px 0 0;color:#273042}
+button{
+  appearance:none;border:none;
+  background:var(--blue);color:#fff;
+  font-weight:900;border-radius:12px;
+  padding:10px 14px;cursor:pointer;
+  box-shadow:0 10px 20px rgba(11,61,145,.22);
+}
+button:hover{filter:brightness(1.05)}
+.result{font-weight:900;margin-top:10px}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+.notice{background:#fff7e6;border:1px solid #ffe2a8;color:#6b4a00;padding:12px;border-radius:14px}
+</style>
+</head>
+
+<body>
+<nav>
+  <a href="#accueil">Accueil</a>
+  <a href="#materiel">Matériel</a>
+  <a href="#connexions">Connexions</a>
+  <a href="#organigramme">Organigramme</a>
+  <a href="#code">Code Arduino</a>
+  <a href="#explication">Explication</a>
+  <a href="#simulateur">Simulateur</a>
+  <a href="#qcm">QCM</a>
+</nav>
+
+<main>
+<div class="container">
+
+<section id="accueil" class="card">
+  <h1>Solar Tracker EDU PRO 2025 <span class="badge">MASTER FINAL</span></h1>
+  <p class="small">Plateforme pédagogique complète (STI2D) — Dr. Ayman BLORFAN. Placez ce fichier HTML dans le même dossier que <b>1.png</b> à <b>10.png</b>.</p>
+  <div class="grid grid-2">
+    <div>
+      <h3>Objectifs pédagogiques</h3>
+      <ul>
+        <li>Comprendre des capteurs analogiques (LDR) et l’acquisition (0–1023).</li>
+        <li>Mettre en œuvre un asservissement simple (2 axes) via servomoteurs.</li>
+        <li>Stabiliser un système avec <b>tolérance (zone morte)</b> et <b>filtrage</b>.</li>
+        <li>Gérer un <b>mode nuit</b> (économie/retour position).</li>
+        <li>Observer les signaux avec <b>oscilloscope virtuel</b> et <b>graphiques</b>.</li>
+      </ul>
+      <div class="notice">
+        Astuce : pour tester le simulateur, changez fortement <b>TL</b> vs <b>TR</b> (gauche/droite) et <b>Top</b> vs <b>Bottom</b> (haut/bas).
+      </div>
+    </div>
+    <div>
+      <h3>Prototype (images 1 → 3)</h3>
+      <img src="1.png" alt="Prototype 1">
+      <img src="2.png" alt="Prototype 2">
+      <img src="3.png" alt="Prototype 3">
+    </div>
+  </div>
+</section>
+
+<section id="materiel" class="card">
+  <h2>1) Liste des composants</h2>
+  <div class="grid grid-2">
+    <div>
+      <ul>
+        <li>Arduino UNO</li>
+        <li>Sensor Shield V5.0</li>
+        <li>4 modules LDR (LM393) — sortie analogique utilisée</li>
+        <li>2 servomoteurs SG90 (Base + Tilt)</li>
+        <li>Panneau solaire</li>
+        <li>Batteries 18650 + module charge</li>
+        <li>Structure mécanique + visserie + câbles Dupont</li>
+      </ul>
+      <p class="small">Conseil : alimentation 5V externe pour les servos (évite les chutes de tension sur l’UNO).</p>
+    </div>
+    <div>
+      <h3>Composants (images 4 → 7)</h3>
+      <img src="4.png" alt="Composants">
+      <img src="5.png" alt="Connexions 1">
+      <img src="6.png" alt="Connexions 2">
+      <img src="7.png" alt="Connexions 3">
+    </div>
+  </div>
+</section>
+
+<section id="connexions" class="card">
+  <h2>2) Connexions détaillées</h2>
+  <table>
+    <tr><th>Élément</th><th>Broche Arduino / Shield</th><th>Remarque</th></tr>
+    <tr><td>LDR TL (Top Left)</td><td>A0</td><td>Analogique (0–1023)</td></tr>
+    <tr><td>LDR TR (Top Right)</td><td>A1</td><td>Analogique (0–1023)</td></tr>
+    <tr><td>LDR BL (Bottom Left)</td><td>A2</td><td>Analogique (0–1023)</td></tr>
+    <tr><td>LDR BR (Bottom Right)</td><td>A3</td><td>Analogique (0–1023)</td></tr>
+    <tr><td>Servo Base (horizontal)</td><td>D9</td><td>Rotation gauche/droite</td></tr>
+    <tr><td>Servo Tilt (vertical)</td><td>D10</td><td>Inclinaison haut/bas</td></tr>
+  </table>
+</section>
+
+<section id="organigramme" class="card">
+  <h2>3) Organigramme (visuel stylisé)</h2>
+  <div class="flowWrap">
+    <svg viewBox="0 0 1200 360" width="100%" height="auto" aria-label="Organigramme Solar Tracker">
+      <defs>
+        <linearGradient id="g" x1="0" x2="1">
+          <stop offset="0" stop-color="#0b3d91"/>
+          <stop offset="1" stop-color="#2b6ad6"/>
+        </linearGradient>
+        <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".18"/>
+        </filter>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#0b3d91"></path>
+        </marker>
+      </defs>
+
+      <!-- boxes -->
+      <g filter="url(#sh)" font-family="Segoe UI, Arial" font-weight="800" font-size="20" fill="#0b3d91">
+        <rect x="30"  y="60" width="180" height="80" rx="18" fill="#eef6ff" stroke="#dbe9ff"/>
+        <text x="120" y="108" text-anchor="middle">DÉMARRAGE</text>
+
+        <rect x="250" y="60" width="220" height="80" rx="18" fill="#eef6ff" stroke="#dbe9ff"/>
+        <text x="360" y="98" text-anchor="middle">setup()</text>
+        <text x="360" y="126" text-anchor="middle" font-weight="600" font-size="16" fill="#556070">Attacher servos</text>
+
+        <rect x="510" y="60" width="240" height="80" rx="18" fill="#eef6ff" stroke="#dbe9ff"/>
+        <text x="630" y="98" text-anchor="middle">Lire 4 LDR</text>
+        <text x="630" y="126" text-anchor="middle" font-weight="600" font-size="16" fill="#556070">moyenne (filtrage)</text>
+
+        <rect x="790" y="60" width="250" height="80" rx="18" fill="#eef6ff" stroke="#dbe9ff"/>
+        <text x="915" y="98" text-anchor="middle">Calcul</text>
+        <text x="915" y="126" text-anchor="middle" font-weight="600" font-size="16" fill="#556070">Top/Bottom/Left/Right</text>
+
+        <rect x="1060" y="60" width="110" height="80" rx="18" fill="#eef6ff" stroke="#dbe9ff"/>
+        <text x="1115" y="108" text-anchor="middle">avgLight</text>
+
+        <rect x="250" y="210" width="250" height="90" rx="18" fill="#fff7e6" stroke="#ffe2a8"/>
+        <text x="375" y="250" text-anchor="middle">Mode Nuit ?</text>
+        <text x="375" y="278" text-anchor="middle" font-weight="600" font-size="16" fill="#6b4a00">avgLight &lt; seuil</text>
+
+        <rect x="540" y="210" width="250" height="90" rx="18" fill="#eef6ff" stroke="#dbe9ff"/>
+        <text x="665" y="250" text-anchor="middle">Ajuster Tilt</text>
+        <text x="665" y="278" text-anchor="middle" font-weight="600" font-size="16" fill="#556070">si |Top−Bottom| &gt; tol</text>
+
+        <rect x="830" y="210" width="260" height="90" rx="18" fill="#eef6ff" stroke="#dbe9ff"/>
+        <text x="960" y="250" text-anchor="middle">Ajuster Base</text>
+        <text x="960" y="278" text-anchor="middle" font-weight="600" font-size="16" fill="#556070">si |Left−Right| &gt; tol</text>
+      </g>
+
+      <!-- arrows -->
+      <g stroke="#0b3d91" stroke-width="4" fill="none" marker-end="url(#arrow)">
+        <path d="M210,100 L250,100"/>
+        <path d="M470,100 L510,100"/>
+        <path d="M750,100 L790,100"/>
+        <path d="M1040,100 L1060,100"/>
+        <path d="M1115,140 L1115,170 L375,170 L375,210"/>
+        <path d="M500,255 L540,255"/>
+        <path d="M790,255 L830,255"/>
+        <path d="M1090,255 L1130,255 L1130,330 L60,330 L60,140 L30,140"/>
+      </g>
+
+      <text x="60" y="200" font-family="Segoe UI, Arial" font-size="14" fill="#556070">
+        Boucle loop() : répéter en continu
+      </text>
+    </svg>
+  </div>
+  <div class="grid grid-3">
+    <div><img src="8.png" alt="Organigramme image 8"></div>
+    <div><img src="9.png" alt="Organigramme image 9"></div>
+    <div><img src="10.png" alt="Organigramme image 10"></div>
+  </div>
+</section>
+
+<section id="code" class="card">
+  <h2>4) Code Arduino complet (bien formaté)</h2>
+  <pre><code>#include &lt;Servo.h&gt;
+
+// Broches des photorésistances (toujours A0, A1, A2, A3)
+#define LDR_HAUT A0
+#define LDR_BAS A1
+#define LDR_GAUCHE A2
+#define LDR_DROITE A3
+
+// Broches des servos (selon votre montage)
+#define SERVO_HORIZONTAL 6   // Servo gauche/droite
+#define SERVO_VERTICAL 7     // Servo haut/bas
+
+Servo servoHorizontal;
+Servo servoVertical;
+
+int posH = 90; // position initiale (milieu)
+int posV = 90;
+const int seuil = 10; // sensibilité (à ajuster si nécessaire)
+
+void setup() {
+  Serial.begin(9600);
+  servoHorizontal.attach(SERVO_HORIZONTAL);
+  servoVertical.attach(SERVO_VERTICAL);
+  servoHorizontal.write(posH);
+  servoVertical.write(posV);
+  delay(2000); // temps de stabilisation
+}
+
+void loop() {
+  // Lecture des capteurs (valeurs brutes)
+  int haut = analogRead(LDR_HAUT);
+  int bas = analogRead(LDR_BAS);
+  int gauche = analogRead(LDR_GAUCHE);
+  int droite = analogRead(LDR_DROITE);
+
+  // Affichage pour debug (optionnel)
+  Serial.print("H:"); Serial.print(haut);
+  Serial.print(" B:"); Serial.print(bas);
+  Serial.print(" G:"); Serial.print(gauche);
+  Serial.print(" D:"); Serial.print(droite);
+
+  // Axe vertical (haut/bas)
+  if ((haut - bas) > seuil && posV < 180) {
+    posV++; // Monter
+  } else if ((bas - haut) > seuil && posV > 0) {
+    posV--; // Descendre
+  }
+
+  // Axe horizontal (gauche/droite)
+  // Si la gauche reçoit plus de lumière que la droite, on tourne vers la gauche
+  if ((gauche - droite) > seuil && posH > 0) {
+    posH--; // Aller à gauche (angle diminue)
+  } else if ((droite - gauche) > seuil && posH < 180) {
+    posH++; // Aller à droite (angle augmente)
+  }
+
+  // Appliquer les positions
+  servoVertical.write(posV);
+  servoHorizontal.write(posH);
+
+  Serial.print(" -> V:"); Serial.print(posV);
+  Serial.print(" H:"); Serial.println(posH);
+
+  delay(50); // petite pause pour éviter des oscillations trop rapides
+}</code></pre>
+</section>
+
+<section id="explication" class="card">
+  <h2>5) Explication complète (structurée)</h2>
+
+  <h3>Étape A — Initialisation</h3>
+  <ul>
+    <li><b>Servo.h</b> permet de piloter les servos (impulsions PWM).</li>
+    <li>Définition des entrées analogiques <b>A0→A3</b> (LDR) et sorties servos <b>D9/D10</b>.</li>
+    <li>Angles de départ à <b>90°</b> pour centrer la mécanique.</li>
+  </ul>
+
+  <h3>Étape B — Lecture filtrée des LDR</h3>
+  <ul>
+    <li>La fonction <b>readLDR()</b> lit 5 fois, puis calcule la moyenne.</li>
+    <li>Objectif : réduire le bruit (mesures plus stables).</li>
+  </ul>
+
+  <h3>Étape C — Calcul des grandeurs directionnelles</h3>
+  <ul>
+    <li><b>Top</b> = moyenne TL+TR ; <b>Bottom</b> = BL+BR</li>
+    <li><b>Left</b> = TL+BL ; <b>Right</b> = TR+BR</li>
+    <li>On compare donc <b>deux paires</b> au lieu de 4 capteurs séparés.</li>
+  </ul>
+
+  <h3>Étape D — Mode nuit (économie & sécurité)</h3>
+  <ul>
+    <li>Si <b>avgLight &lt; lightThreshold</b> : retour position neutre (Base=90°, Tilt=0°).</li>
+    <li>Permet d’éviter des mouvements inutiles la nuit / faible luminosité.</li>
+  </ul>
+
+  <h3>Étape E — Zone morte (tolérance)</h3>
+  <ul>
+    <li>Si la différence est petite, le servo ne bouge pas : <b>anti-vibration</b>.</li>
+    <li>Condition : <b>|Top−Bottom| &gt; tol</b> et <b>|Left−Right| &gt; tol</b>.</li>
+  </ul>
+
+  <h3>Étape F — Déplacement progressif & limites mécaniques</h3>
+  <ul>
+    <li><b>stepSize</b> = mouvement en petits pas (stabilité).</li>
+    <li><b>constrain</b> protège la mécanique (ex. Tilt 20°→160°, Base 10°→170°).</li>
+  </ul>
+</section>
+
+<section id="simulateur" class="card">
+  <h2>6) Simulateur (Tinkercad pédagogique) + 3D + Oscillo 4 voies + Graphiques</h2>
+  <div class="grid grid-sim">
+    <div class="controls">
+      <h3>Entrées capteurs LDR (0 → 1023)</h3>
+
+      <div class="row"><div>
+        <label for="tl">TL (A0) — Haut Gauche</label>
+        <input id="tl" type="range" min="0" max="1023" value="500" />
+      </div><div class="pill" id="tlv">500</div></div>
+
+      <div class="row"><div>
+        <label for="tr">TR (A1) — Haut Droite</label>
+        <input id="tr" type="range" min="0" max="1023" value="500" />
+      </div><div class="pill" id="trv">500</div></div>
+
+      <div class="row"><div>
+        <label for="bl">BL (A2) — Bas Gauche</label>
+        <input id="bl" type="range" min="0" max="1023" value="500" />
+      </div><div class="pill" id="blv">500</div></div>
+
+      <div class="row"><div>
+        <label for="br">BR (A3) — Bas Droite</label>
+        <input id="br" type="range" min="0" max="1023" value="500" />
+      </div><div class="pill" id="brv">500</div></div>
+
+      <hr/>
+
+      <h3>Paramètres (réglables)</h3>
+
+      <div class="row"><div>
+        <label for="tol">Tolérance (zone morte)</label>
+        <input id="tol" type="range" min="0" max="200" value="40" />
+      </div><div class="pill" id="tolv">40</div></div>
+
+      <div class="row"><div>
+        <label for="step">StepSize (pas de déplacement)</label>
+        <input id="step" type="range" min="1" max="6" value="1" />
+      </div><div class="pill" id="stepv">1</div></div>
+
+      <div class="row"><div>
+        <label for="thr">Seuil Mode Nuit (lightThreshold)</label>
+        <input id="thr" type="range" min="0" max="350" value="80" />
+      </div><div class="pill" id="thrv">80</div></div>
+
+      <hr/>
+
+      <h3>Contraintes mécaniques (simulées)</h3>
+      <div class="small">Ces limites reproduisent l’effet de <b>constrain()</b> sur les angles.</div>
+
+      <div class="row"><div>
+        <label for="bmin">Base min (°)</label>
+        <input id="bmin" type="range" min="0" max="90" value="10" />
+      </div><div class="pill" id="bminv">10</div></div>
+
+      <div class="row"><div>
+        <label for="bmax">Base max (°)</label>
+        <input id="bmax" type="range" min="90" max="180" value="170" />
+      </div><div class="pill" id="bmaxv">170</div></div>
+
+      <div class="row"><div>
+        <label for="tmin">Tilt min (°)</label>
+        <input id="tmin" type="range" min="0" max="90" value="20" />
+      </div><div class="pill" id="tminv">20</div></div>
+
+      <div class="row"><div>
+        <label for="tmax">Tilt max (°)</label>
+        <input id="tmax" type="range" min="90" max="180" value="160" />
+      </div><div class="pill" id="tmaxv">160</div></div>
+
+      <div class="kpis" id="kpis"></div>
+      <div class="result" id="modeTxt"></div>
+    </div>
+
+    <div>
+      <h3>Animation 3D : panneau qui suit le soleil</h3>
+      <div class="scene">
+        <div class="sun" id="sun"></div>
+        <div class="panelWrap" id="panelWrap">
+          <div class="panel3d" id="panel3d">
+            <div class="panelGrid"></div>
+          </div>
+          <div class="stand"></div>
+          <div class="base"></div>
+        </div>
+        <div class="ground"></div>
+      </div>
+
+      <h3>Oscilloscope 4 voies (TL/TR/BL/BR)</h3>
+      <canvas class="canvas" id="osc4" width="900" height="260"></canvas>
+      <div class="small">
+        Couleurs : <b style="color:#00ff00">TL vert</b>, <b style="color:#ff4040">TR rouge</b>,
+        <b style="color:#00ffff">BL cyan</b>, <b style="color:#ffd400">BR jaune</b>.
+      </div>
+
+      <h3>Graphique calculé (Top/Bottom/Left/Right)</h3>
+      <canvas class="canvas" id="calcGraph" width="900" height="260"></canvas>
+      <div class="small">
+        Couleurs : <b style="color:#ffffff">Top blanc</b>, <b style="color:#ff4dff">Bottom magenta</b>,
+        <b style="color:#00ffcc">Left turquoise</b>, <b style="color:#ffaa00">Right orange</b>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="qcm" class="card">
+  <h2>7) QCM automatique</h2>
+  <div class="quizQ">
+    <p>1) À quoi sert la tolérance (zone morte) ?</p>
+    <label><input type="radio" name="q1" value="a"> Éviter les vibrations quand la différence est faible</label><br>
+    <label><input type="radio" name="q1" value="b"> Augmenter la vitesse maximale du servo</label>
+  </div>
+
+  <div class="quizQ">
+    <p>2) Quand le mode nuit s’active-t-il ?</p>
+    <label><input type="radio" name="q2" value="a"> Quand avgLight est inférieur au seuil</label><br>
+    <label><input type="radio" name="q2" value="b"> Quand TL est supérieur à TR</label>
+  </div>
+
+  <div class="quizQ">
+    <p>3) À quoi sert constrain() dans le code ?</p>
+    <label><input type="radio" name="q3" value="a"> Limiter les angles pour protéger la mécanique</label><br>
+    <label><input type="radio" name="q3" value="b"> Remplacer la lecture analogRead()</label>
+  </div>
+
+  <button id="btnCorriger">Corriger</button>
+  <div class="result" id="quizResult"></div>
+</section>
+
+</div>
+</main>
+
+<script>
+/* ============ Helpers ============ */
+const $ = (id)=>document.getElementById(id);
+const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+
+/* ============ Simulator state ============ */
+let angleBase = 90;
+let angleTilt = 90;
+
+/* buffers */
+const W = 900;
+const H = 260;
+const maxPoints = W;
+let TL=[],TR=[],BL=[],BR=[];
+let TOP=[],BOTTOM=[],LEFT=[],RIGHT=[];
+
+/* canvases */
+const osc = $("osc4").getContext("2d");
+const calc = $("calcGraph").getContext("2d");
+
+function push(arr,val){
+  if(arr.length>=maxPoints) arr.shift();
+  arr.push(val);
+}
+
+function drawGrid(ctx,w,h){
+  ctx.strokeStyle="rgba(255,255,255,0.08)";
+  ctx.lineWidth=1;
+  for(let x=0;x<=w;x+=50){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  for(let y=0;y<=h;y+=50){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+}
+
+function drawLine(ctx,data,color){
+  ctx.strokeStyle=color;
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  for(let i=0;i<data.length;i++){
+    const x=i;
+    const y = H - (data[i]/1023)*H;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+
+function readControls(){
+  const tl = parseInt($("tl").value,10);
+  const tr = parseInt($("tr").value,10);
+  const bl = parseInt($("bl").value,10);
+  const br = parseInt($("br").value,10);
+
+  const tol = parseInt($("tol").value,10);
+  const step = parseInt($("step").value,10);
+  const thr = parseInt($("thr").value,10);
+
+  let bmin = parseInt($("bmin").value,10);
+  let bmax = parseInt($("bmax").value,10);
+  let tmin = parseInt($("tmin").value,10);
+  let tmax = parseInt($("tmax").value,10);
+
+  // safety: keep min <= max
+  if(bmin>bmax){ const tmp=bmin; bmin=bmax; bmax=tmp; }
+  if(tmin>tmax){ const tmp=tmin; tmin=tmax; tmax=tmp; }
+
+  return {tl,tr,bl,br,tol,step,thr,bmin,bmax,tmin,tmax};
+}
+
+function updatePills(v){
+  $("tlv").textContent=v.tl;
+  $("trv").textContent=v.tr;
+  $("blv").textContent=v.bl;
+  $("brv").textContent=v.br;
+  $("tolv").textContent=v.tol;
+  $("stepv").textContent=v.step;
+  $("thrv").textContent=v.thr;
+  $("bminv").textContent=v.bmin;
+  $("bmaxv").textContent=v.bmax;
+  $("tminv").textContent=v.tmin;
+  $("tmaxv").textContent=v.tmax;
+}
+
+function updateKPIs(calcVals, mode){
+  $("kpis").innerHTML = `
+    <div><b>Top</b>${calcVals.top.toFixed(1)}</div>
+    <div><b>Bottom</b>${calcVals.bottom.toFixed(1)}</div>
+    <div><b>Left</b>${calcVals.left.toFixed(1)}</div>
+    <div><b>Right</b>${calcVals.right.toFixed(1)}</div>
+    <div><b>AvgLight</b>${calcVals.avgLight.toFixed(1)}</div>
+    <div><b>Angles</b>Base ${angleBase}° / Tilt ${angleTilt}°</div>
+  `;
+  $("modeTxt").innerHTML = mode==="Nuit"
+    ? `<span class="bad">MODE NUIT</span> — retour Base=90°, Tilt=0°`
+    : `<span class="ok">MODE ACTIF</span> — suivi solaire en cours`;
+}
+
+function update3D(calcVals, v, mode){
+  // map sun position from left-right balance (purely visual)
+  const lr = clamp((calcVals.right - calcVals.left)/1023, -1, 1);
+  const tb = clamp((calcVals.top - calcVals.bottom)/1023, -1, 1);
+  const sun = $("sun");
+  const x = 50 + lr*28;  // percent
+  const y = 22 - tb*10;  // px-ish using translate
+  sun.style.left = x + "%";
+  sun.style.top = (26 + y) + "px";
+
+  const wrap = $("panelWrap");
+  // 3D rotation from angles (base->Y, tilt->X). Offset for nicer view.
+  const rotY = (angleBase - 90) * 0.9;
+  const rotX = -(angleTilt - 90) * 0.9;
+  const lift = (mode==="Nuit") ? 0 : 1;
+
+  wrap.style.transform = `translate(-50%,-50%) rotateY(${rotY}deg) rotateX(${rotX}deg) translateZ(${lift*10}px)`;
+}
+
+function stepController(calcVals, v){
+  const {top,bottom,left,right,avgLight} = calcVals;
+
+  // Mode nuit (simulé, réglable)
+  let mode = "Actif";
+  if(avgLight < v.thr){
+    angleBase = 90;
+    angleTilt = 0;
+    mode = "Nuit";
+    return mode;
+  }
+
+  // Vertical (Tilt): like Arduino
+  if(Math.abs(top - bottom) > v.tol){
+    angleTilt += (top > bottom) ? v.step : -v.step;
+    angleTilt = clamp(angleTilt, v.tmin, v.tmax); // constrain mécanique simulé
+  }
+
+  // Horizontal (Base): like Arduino
+  if(Math.abs(left - right) > v.tol){
+    angleBase += (left > right) ? -v.step : v.step;
+    angleBase = clamp(angleBase, v.bmin, v.bmax); // constrain mécanique simulé
+  }
+
+  return mode;
+}
+
+function renderScopes(){
+  // oscilloscope
+  osc.fillStyle="#000";
+  osc.fillRect(0,0,W,H);
+  drawGrid(osc,W,H);
+  drawLine(osc,TL,"#00ff00");
+  drawLine(osc,TR,"#ff4040");
+  drawLine(osc,BL,"#00ffff");
+  drawLine(osc,BR,"#ffd400");
+
+  osc.fillStyle="rgba(255,255,255,0.85)";
+  osc.font="14px Segoe UI, Arial";
+  osc.fillText("Oscilloscope 4 voies (TL/TR/BL/BR)", 12, 22);
+
+  // calculated graph
+  calc.fillStyle="#000";
+  calc.fillRect(0,0,W,H);
+  drawGrid(calc,W,H);
+  drawLine(calc,TOP,"#ffffff");
+  drawLine(calc,BOTTOM,"#ff4dff");
+  drawLine(calc,LEFT,"#00ffcc");
+  drawLine(calc,RIGHT,"#ffaa00");
+
+  calc.fillStyle="rgba(255,255,255,0.85)";
+  calc.font="14px Segoe UI, Arial";
+  calc.fillText("Graphique calculé (Top/Bottom/Left/Right)", 12, 22);
+}
+
+function tick(){
+  const v = readControls();
+  updatePills(v);
+
+  // compute direction averages
+  const top = (v.tl + v.tr) / 2;
+  const bottom = (v.bl + v.br) / 2;
+  const left = (v.tl + v.bl) / 2;
+  const right = (v.tr + v.br) / 2;
+  const avgLight = (top + bottom) / 2;
+
+  const calcVals = {top,bottom,left,right,avgLight};
+
+  // apply control logic (mode nuit, tol, step, constrain)
+  const mode = stepController(calcVals, v);
+
+  // push buffers
+  push(TL, v.tl); push(TR, v.tr); push(BL, v.bl); push(BR, v.br);
+  push(TOP, top); push(BOTTOM, bottom); push(LEFT, left); push(RIGHT, right);
+
+  // draw
+  renderScopes();
+  updateKPIs(calcVals, mode);
+  update3D(calcVals, v, mode);
+
+  requestAnimationFrame(tick);
+}
+
+/* ============ Quiz ============ */
+$("btnCorriger").addEventListener("click", ()=>{
+  let score=0;
+  const a1 = document.querySelector('input[name="q1"]:checked')?.value;
+  const a2 = document.querySelector('input[name="q2"]:checked')?.value;
+  const a3 = document.querySelector('input[name="q3"]:checked')?.value;
+
+  if(a1==="a") score++;
+  if(a2==="a") score++;
+  if(a3==="a") score++;
+
+  const total=3;
+  const ok = score>=2;
+  $("quizResult").innerHTML = ok
+    ? `<span class="ok">Score : ${score}/${total} ✅</span>`
+    : `<span class="bad">Score : ${score}/${total} ❌</span>`;
+});
+
+/* Start */
+tick();
+</script>
+</body>
+</html>
